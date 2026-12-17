@@ -1,0 +1,259 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard | Student Report Management System{% endblock %}
+
+{% block content %}
+<section class="welcome-banner mb-4">
+    <div>
+        <span class="welcome-eyebrow">STUDENT REPORTS</span>
+        <h1>Welcome Back!</h1>
+        <p>Manage student reports easily and efficiently.</p>
+        <a class="btn btn-light" href="{% url 'add_student' %}">
+            <i class="fa-solid fa-plus me-2" aria-hidden="true"></i>Add Student
+        </a>
+    </div>
+    <div class="welcome-illustration" aria-hidden="true">
+        <i class="fa-solid fa-graduation-cap"></i>
+        <i class="fa-solid fa-book-open"></i>
+        <i class="fa-solid fa-award"></i>
+    </div>
+</section>
+
+<section class="row g-3 mb-4" aria-label="Report statistics">
+    <div class="col-sm-6 col-xl-3">
+        <article class="card dashboard-card dashboard-total h-100">
+            <div class="card-body">
+                <div class="dashboard-icon"><i class="fa-solid fa-users" aria-hidden="true"></i></div>
+                <div class="dashboard-card-label">Total Students</div>
+                <div class="dashboard-card-value count-up" data-count="{{ total }}">{{ total }}</div>
+                <div class="dashboard-card-note">All recorded students</div>
+            </div>
+        </article>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <article class="card dashboard-card dashboard-passed h-100">
+            <div class="card-body">
+                <div class="dashboard-icon"><i class="fa-solid fa-circle-check" aria-hidden="true"></i></div>
+                <div class="dashboard-card-label">Passed</div>
+                <div class="dashboard-card-value count-up" data-count="{{ passed }}">{{ passed }}</div>
+                <div class="dashboard-card-note">Marks of 40 or above</div>
+            </div>
+        </article>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <article class="card dashboard-card dashboard-failed h-100">
+            <div class="card-body">
+                <div class="dashboard-icon"><i class="fa-solid fa-circle-xmark" aria-hidden="true"></i></div>
+                <div class="dashboard-card-label">Failed</div>
+                <div class="dashboard-card-value count-up" data-count="{{ failed }}">{{ failed }}</div>
+                <div class="dashboard-card-note">Marks below 40</div>
+            </div>
+        </article>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <article class="card dashboard-card dashboard-reports h-100">
+            <div class="card-body">
+                <div class="dashboard-icon"><i class="fa-solid fa-file-circle-check" aria-hidden="true"></i></div>
+                <div class="dashboard-card-label">Reports Generated</div>
+                <div class="dashboard-card-value count-up" data-count="{{ reports_generated }}" data-suffix="%">{{ reports_generated }}%</div>
+                <div class="dashboard-card-note">Based on student records</div>
+            </div>
+        </article>
+    </div>
+</section>
+
+<section class="gender-summary row g-3 mb-4" aria-label="Student gender counts">
+    <div class="col-sm-4">
+        <div class="gender-chip gender-boys">
+            <span><i class="fa-solid fa-person" aria-hidden="true"></i> Boys</span>
+            <strong>{{ boys }}</strong>
+        </div>
+    </div>
+    <div class="col-sm-4">
+        <div class="gender-chip gender-girls">
+            <span><i class="fa-solid fa-person-dress" aria-hidden="true"></i> Girls</span>
+            <strong>{{ girls }}</strong>
+        </div>
+    </div>
+    <div class="col-sm-4">
+        <div class="gender-chip gender-other">
+            <span><i class="fa-solid fa-people-group" aria-hidden="true"></i> Other</span>
+            <strong>{{ other }}</strong>
+        </div>
+    </div>
+</section>
+
+<section class="card dashboard-panel border-0 shadow-sm mb-4" id="performance-overview">
+    <div class="card-body p-4">
+        <div class="d-flex flex-column flex-sm-row justify-content-between gap-2 mb-3">
+            <div>
+                <h2 class="h5 mb-1">Student Performance</h2>
+                <p class="text-muted small mb-0">Overall pass and fail distribution</p>
+            </div>
+            <span class="badge rounded-pill text-bg-light align-self-start">Current records</span>
+        </div>
+        <div class="performance-chart-wrap">
+            <canvas id="performanceChart" aria-label="Passed and failed student counts"></canvas>
+        </div>
+        <p class="text-muted small mb-0 mt-3">
+            Semester-by-semester performance is unavailable because semester scores are not stored.
+        </p>
+    </div>
+</section>
+
+<section class="mb-4" aria-labelledby="attendance-heading">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-2 mb-3">
+        <div>
+            <h2 class="h5 mb-1" id="attendance-heading">Attendance</h2>
+            <p class="text-muted mb-0">Present and absent counts for today.</p>
+        </div>
+        <span class="badge rounded-pill text-bg-warning">Not tracked</span>
+    </div>
+    <div class="row g-3">
+        <div class="col-md-6">
+            <article class="card attendance-card attendance-present h-100">
+                <div class="card-body">
+                    <div class="attendance-card-label">Present today</div>
+                    <div class="attendance-card-value">Not tracked</div>
+                    <div class="attendance-card-note">Daily attendance is not stored in the current model.</div>
+                </div>
+            </article>
+        </div>
+        <div class="col-md-6">
+            <article class="card attendance-card attendance-absent h-100">
+                <div class="card-body">
+                    <div class="attendance-card-label">Absent today</div>
+                    <div class="attendance-card-value">Not tracked</div>
+                    <div class="attendance-card-note">Daily attendance is not stored in the current model.</div>
+                </div>
+            </article>
+        </div>
+    </div>
+</section>
+
+<section class="card dashboard-panel border-0 shadow-sm mb-4">
+    <div class="card-body p-0">
+        <div class="d-flex justify-content-between align-items-center gap-2 p-4 pb-3">
+            <div>
+                <h2 class="h5 mb-1">Recent Students</h2>
+                <p class="text-muted small mb-0">Latest student records and report status</p>
+            </div>
+            <a class="btn btn-sm btn-outline-primary" href="{% url 'student_list' %}">View all</a>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th scope="col">Roll Number</th>
+                        <th scope="col">Student Name</th>
+                        <th scope="col">Department</th>
+                        <th scope="col">Marks</th>
+                        <th scope="col">Status</th>
+                        <th scope="col">Report</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in recent_report_rows %}
+                        <tr>
+                            <td>{{ row.student.roll_number }}</td>
+                            <td>{{ row.student.student_name }}</td>
+                            <td>{{ row.student.department }}</td>
+                            <td>{{ row.total_marks }}</td>
+                            <td>
+                                <span class="badge rounded-pill {% if row.result_status == 'Passed' %}text-bg-success{% else %}text-bg-danger{% endif %}">
+                                    {{ row.result_status }}
+                                </span>
+                            </td>
+                            <td>
+                                <a class="btn btn-sm btn-outline-primary" href="{% url 'student_report' row.student.pk %}">
+                                    View Report
+                                </a>
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td class="text-center text-muted py-4" colspan="6">No student records yet.</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+
+<section class="row g-3" aria-label="Quick actions">
+    <div class="col-md-4">
+        <a class="quick-action quick-action-add" href="{% url 'add_student' %}">
+            <i class="fa-solid fa-user-plus" aria-hidden="true"></i>
+            <span><strong>Add Student</strong><small>Create a student record</small></span>
+            <i class="fa-solid fa-arrow-right ms-auto" aria-hidden="true"></i>
+        </a>
+    </div>
+    <div class="col-md-4">
+        <a class="quick-action quick-action-reports" href="{% url 'report_list' %}">
+            <i class="fa-solid fa-file-lines" aria-hidden="true"></i>
+            <span><strong>Manage Reports</strong><small>Search and review results</small></span>
+            <i class="fa-solid fa-arrow-right ms-auto" aria-hidden="true"></i>
+        </a>
+    </div>
+    <div class="col-md-4">
+        <a class="quick-action quick-action-analytics" href="#performance-overview">
+            <i class="fa-solid fa-chart-pie" aria-hidden="true"></i>
+            <span><strong>View Analytics</strong><small>See overall performance</small></span>
+            <i class="fa-solid fa-arrow-right ms-auto" aria-hidden="true"></i>
+        </a>
+    </div>
+</section>
+
+{{ chart_data|json_script:"performance-chart-data" }}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.8/dist/chart.umd.min.js"></script>
+<script>
+    document.querySelectorAll('.count-up').forEach((counter) => {
+        const target = Number(counter.dataset.count);
+        const suffix = counter.dataset.suffix || '';
+        const duration = 850;
+        const startedAt = performance.now();
+
+        const updateCounter = (now) => {
+            const progress = Math.min((now - startedAt) / duration, 1);
+            counter.textContent = `${Math.round(target * progress)}${suffix}`;
+            if (progress < 1) {
+                requestAnimationFrame(updateCounter);
+            }
+        };
+
+        requestAnimationFrame(updateCounter);
+    });
+
+    const performanceData = JSON.parse(
+        document.getElementById('performance-chart-data').textContent
+    );
+    const performanceCanvas = document.getElementById('performanceChart');
+
+    if (window.Chart && performanceCanvas) {
+        new Chart(performanceCanvas, {
+            type: 'bar',
+            data: {
+                labels: ['Passed', 'Failed'],
+                datasets: [{
+                    label: 'Students',
+                    data: [performanceData.passed, performanceData.failed],
+                    backgroundColor: ['#2594e8', '#ed78aa'],
+                    borderRadius: 10,
+                    maxBarThickness: 72
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                animation: { duration: 900, easing: 'easeOutQuart' },
+                plugins: { legend: { display: false } },
+                scales: {
+                    y: { beginAtZero: true, ticks: { precision: 0 } },
+                    x: { grid: { display: false } }
+                }
+            }
+        });
+    }
+</script>
+{% endblock %}

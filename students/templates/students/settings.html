@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+
+{% block title %}Settings | Student Report Management System{% endblock %}
+
+{% block content %}
+<div class="student-page-header mb-4">
+    <h1 class="h2 mb-1">Settings</h1>
+    <p class="text-muted mb-0">Current report rules and data availability.</p>
+</div>
+
+<section class="card dashboard-panel border-0 shadow-sm mb-4">
+    <div class="card-body p-4">
+        <h2 class="h5 mb-3">Result policy</h2>
+        <p class="text-muted">
+            A student passes with a score of {{ pass_mark }} or higher. Letter grades are calculated
+            separately using the bands below; with these rules, a score from 40 to 59 is a passing
+            result with an F grade.
+        </p>
+        <div class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead class="table-light">
+                    <tr><th scope="col">Grade</th><th scope="col">Score range</th></tr>
+                </thead>
+                <tbody>
+                    {% for grade, score_range in grade_bands %}
+                        <tr><td><span class="grade-pill">{{ grade }}</span></td><td>{{ score_range }}%</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+
+<div class="attendance-notice" role="note">
+    The current Student model stores one overall marks value. It does not store attendance history,
+    class/year/semester, or subject-wise marks, so those statistics and report details are unavailable.
+</div>
+{% endblock %}

@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+
+{% block title %}Report {{ student.roll_number }} | Student Report Management System{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4 report-toolbar">
+    <a class="btn btn-outline-secondary" href="{% url 'report_list' %}">Back to reports</a>
+    <div class="d-flex flex-wrap gap-2">
+        <a class="btn btn-outline-primary" href="{% url 'student_report_pdf' student.pk %}">
+            <i class="fa-solid fa-download me-1" aria-hidden="true"></i>Download PDF
+        </a>
+        <button class="btn btn-primary" type="button" onclick="window.print()">
+            <i class="fa-solid fa-print me-1" aria-hidden="true"></i>Print
+        </button>
+        <a class="btn btn-outline-secondary" href="{% url 'edit_student' student.pk %}">Edit Student</a>
+    </div>
+</div>
+
+<article class="report-card">
+    <header class="report-card-header">
+        <div class="report-school-mark" aria-hidden="true">
+            <i class="fa-solid fa-graduation-cap"></i>
+        </div>
+        <div>
+            <div class="report-eyebrow">OFFICIAL STUDENT RECORD</div>
+            <h1>Student Report Card</h1>
+            <p>Student Report Management System</p>
+        </div>
+        <div class="report-status {% if report.result_status == 'Passed' %}report-status-pass{% else %}report-status-fail{% endif %}">
+            {{ report.result_status }}
+        </div>
+    </header>
+
+    <section class="report-details" aria-label="Student details">
+        <div><span>Student Name</span><strong>{{ student.student_name }}</strong></div>
+        <div><span>Roll Number</span><strong>{{ student.roll_number }}</strong></div>
+        <div><span>Department</span><strong>{{ student.department }}</strong></div>
+        <div><span>Age</span><strong>{{ student.age }}</strong></div>
+        <div><span>Gender</span><strong>{{ student.get_gender_display }}</strong></div>
+        <div><span>Email</span><strong>{{ student.email }}</strong></div>
+        <div><span>Phone</span><strong>{{ student.phone }}</strong></div>
+        <div><span>Report Date</span><strong>{{ generated_on|date:"F j, Y" }}</strong></div>
+    </section>
+
+    <section class="report-results" aria-labelledby="results-heading">
+        <h2 id="results-heading">Overall Result</h2>
+        <div class="report-result-grid">
+            <div><span>Total Marks</span><strong>{{ report.total_marks }} / 100</strong></div>
+            <div><span>Percentage</span><strong>{{ report.percentage|floatformat:2 }}%</strong></div>
+            <div><span>Grade</span><strong>{{ report.grade }}</strong></div>
+            <div><span>Pass Mark</span><strong>{{ pass_mark|default:"40" }}%</strong></div>
+        </div>
+        <p class="report-note">
+            This report uses the single overall marks value currently stored for the student.
+            Subject and semester marks are not recorded.
+        </p>
+    </section>
+
+    <footer class="report-signature">
+        <span>Generated {{ generated_on|date:"F j, Y" }}</span>
+        <span>Authorized Signature <i></i></span>
+    </footer>
+</article>
+{% endblock %}

@@ -1,0 +1,161 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Student Record Management System{% endblock %}</title>
+    <link
+        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+        rel="stylesheet"
+        integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH"
+        crossorigin="anonymous">
+    <link
+        rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
+        crossorigin="anonymous"
+        referrerpolicy="no-referrer">
+    <link rel="stylesheet" href="{% static 'students/css/style.css' %}">
+</head>
+<body class="app-shell">
+    <div class="app-layout">
+        <aside
+            class="offcanvas-lg offcanvas-start app-sidebar"
+            tabindex="-1"
+            id="appSidebar"
+            aria-labelledby="appSidebarLabel">
+            <div class="offcanvas-header d-lg-none">
+                <h2 class="offcanvas-title" id="appSidebarLabel">Student Records</h2>
+                <button
+                    type="button"
+                    class="btn-close btn-close-white"
+                    data-bs-dismiss="offcanvas"
+                    aria-label="Close menu"></button>
+            </div>
+            <div class="offcanvas-body d-flex flex-column p-3">
+                <a class="app-brand" href="{% url 'dashboard' %}">
+                    <span class="app-brand-mark" aria-hidden="true">
+                        <i class="fa-solid fa-graduation-cap"></i>
+                        <i class="fa-solid fa-book-open app-logo-book"></i>
+                    </span>
+                    <span>Student Report<br><strong>Management</strong></span>
+                </a>
+                <div class="app-sidebar-label">Workspace</div>
+                <nav class="nav flex-column gap-2" aria-label="Main menu">
+                    <a
+                        class="nav-link {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}"
+                        href="{% url 'dashboard' %}">
+                        <i class="fa-solid fa-gauge-high" aria-hidden="true"></i>Dashboard
+                    </a>
+                    <a
+                        class="nav-link {% if request.resolver_match.url_name == 'add_student' %}active{% endif %}"
+                        href="{% url 'add_student' %}">
+                        <i class="fa-solid fa-user-plus" aria-hidden="true"></i>Add Student
+                    </a>
+                    <a
+                        class="nav-link {% if request.resolver_match.url_name == 'report_list' or request.resolver_match.url_name == 'student_report' or request.resolver_match.url_name == 'student_report_pdf' %}active{% endif %}"
+                        href="{% url 'report_list' %}">
+                        <i class="fa-solid fa-file-lines" aria-hidden="true"></i>Manage Reports
+                    </a>
+                    <a
+                        class="nav-link {% if request.resolver_match.url_name == 'student_list' or request.resolver_match.url_name == 'edit_student' or request.resolver_match.url_name == 'delete_student' %}active{% endif %}"
+                        href="{% url 'student_list' %}">
+                        <i class="fa-solid fa-users" aria-hidden="true"></i>View Students
+                    </a>
+                    <a
+                        class="nav-link {% if request.resolver_match.url_name == 'app_settings' %}active{% endif %}"
+                        href="{% url 'app_settings' %}">
+                        <i class="fa-solid fa-gear" aria-hidden="true"></i>Settings
+                    </a>
+                </nav>
+                <div class="app-sidebar-note mt-auto">
+                    Academic records<br>
+                    <span>Student management</span>
+                </div>
+            </div>
+        </aside>
+
+        <div class="app-workspace">
+            <header class="app-topbar">
+                <button
+                    class="btn btn-outline-primary d-lg-none"
+                    type="button"
+                    data-bs-toggle="offcanvas"
+                    data-bs-target="#appSidebar"
+                    aria-controls="appSidebar">
+                    Menu
+                </button>
+                <div class="app-topbar-title">
+                    <span>STUDENT MANAGEMENT</span>
+                    <strong>Student Report Management System</strong>
+                </div>
+                <a
+                    class="app-notification"
+                    href="{% url 'report_list' %}?result=failed"
+                    aria-label="View {{ failed_report_count }} failed reports">
+                    <i class="fa-regular fa-bell" aria-hidden="true"></i>
+                    <span class="app-notification-count">{{ failed_report_count }}</span>
+                </a>
+                <div class="app-profile" aria-label="Records office">
+                    <span class="app-profile-avatar">SR</span>
+                    <span class="d-none d-md-inline">Records Office</span>
+                </div>
+                <a class="btn btn-primary ms-auto" href="{% url 'add_student' %}">Add student</a>
+            </header>
+
+            <main class="app-main">
+                {% if messages %}
+                    <div aria-atomic="true" aria-live="polite">
+                        {% for message in messages %}
+                            <div
+                                class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags|default:'info' }}{% endif %} alert-dismissible fade show"
+                                role="alert">
+                                {{ message }}
+                                <button
+                                    type="button"
+                                    class="btn-close"
+                                    data-bs-dismiss="alert"
+                                    aria-label="Close"></button>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+
+                {% block content %}{% endblock %}
+            </main>
+
+            <footer class="app-footer">
+                Student Report Management System
+            </footer>
+        </div>
+    </div>
+
+    <script
+        src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+        integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz"
+        crossorigin="anonymous"></script>
+    <script>
+        document.addEventListener('click', (event) => {
+            if (!(event.target instanceof Element)) {
+                return;
+            }
+
+            const button = event.target.closest('.btn:not(.btn-close)');
+            if (!button) {
+                return;
+            }
+
+            const bounds = button.getBoundingClientRect();
+            const diameter = Math.max(bounds.width, bounds.height);
+            const ripple = document.createElement('span');
+            ripple.className = 'button-ripple';
+            ripple.style.width = `${diameter}px`;
+            ripple.style.height = `${diameter}px`;
+            ripple.style.left = `${event.clientX - bounds.left - diameter / 2}px`;
+            ripple.style.top = `${event.clientY - bounds.top - diameter / 2}px`;
+            button.appendChild(ripple);
+            ripple.addEventListener('animationend', () => ripple.remove(), { once: true });
+        });
+    </script>
+</body>
+</html>
